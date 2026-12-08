@@ -1,4 +1,26 @@
 
+Mình đã nhận đúng file `index.html` bạn vừa dán và tích hợp đầy đủ cả 5 tính năng bạn yêu cầu trực tiếp vào giao diện **MAISON MARGUERITE** (giữ nguyên toàn bộ 10 thiết kế, 3 ngôn ngữ `VI / 繁中 / EN`, 3 tiền tệ `VND / TWD / USD`, trình nạp/xuất 10 ảnh và Bespoke Studio).
+
+### Tóm tắt các tính năng đã được thêm vào file dưới đây:
+1. **Chế độ thay & phối quần áo (`#wardrobe-studio`):**
+   - Nhân vật phân lớp (`Áo`, `Quần / Váy`, `Áo khoác`, `Phụ kiện`) may đo theo đúng 10 mẫu của Maison Marguerite (Tweed hồng ngọc trai, Lông đỏ Vogue, Blazer hoa nhí, Denim chàm, Áo da ngọc lam, Cardigan hồng, Hoa hồng 3D, Len vàng cổ ren, Suit Navy, Len đỏ caro, Kính tròng vàng, Mũ cói boater, Khăn bandana, Ghim hoa cúc).
+   - Hỗ trợ **nhấn để mặc/tháo** hoặc **kéo thả trực tiếp** lên nhân vật (tương thích cả chuột & cảm ứng, đã tách biệt hoàn toàn để không đụng với khung kéo thả nạp 10 ảnh).
+   - Có nút **Phối ngẫu nhiên** và **Thêm cả set đang mặc vào Túi hàng**.
+2. **Thay đổi trang phục theo thời gian:**
+   - 4 khung giờ (`Sáng`, `Trưa`, `Chiều`, `Tối`) tự đổi ánh sáng nền sân khấu, có công tắc **Tự chạy giờ** và **Tự đổi đồ theo giờ** (mỗi lần chuyển khung giờ, đồ đang mặc sẽ giảm nhẹ độ sạch & tăng độ nhăn).
+3. **Quần áo theo mùa:**
+   - 4 mùa (`Xuân`, `Hạ`, `Thu`, `Đông`) kèm hiệu ứng hạt rơi (hoa rơi, nắng, lá thu, tuyết) và thanh đánh giá độ ấm phù hợp thời tiết (Nóng / Lạnh / Vừa vặn) cùng biểu cảm nhân vật.
+4. **Hiệu ứng khi nhấn, kéo hoặc thay đổi:**
+   - Gợn sóng ánh kim khi nhấn nút/thẻ đồ, thẻ nghiêng theo hướng kéo, sân khấu phát sáng viền vàng khi kéo đồ tới gần, nhân vật nảy (`bounce`), bắn hạt kim tuyến vàng–đỏ và âm thanh Web Audio nhẹ (có nút Bật/Tắt).
+5. **Chăm sóc, giặt & bảo quản quần áo:**
+   - Theo dõi `Độ sạch`, `Độ nhăn`, `Độ ẩm`, `Tình trạng bảo quản` của từng món (lưu tự động vào `localStorage`).
+   - Có hiệu ứng xoay khi **🫧 Giặt / Giặt khô Atelier**, **☀️ Phơi khô**, **♨️ Ủi hơi nước**, **📦 Cất tủ bảo quản** (đồ trái mùa không cất tủ sẽ bị bám bụi/nhăn khi đổi mùa).
+
+---
+
+### Mã nguồn `index.html` hoàn chỉnh (bạn copy toàn bộ dán đè vào `index.html` trên GitHub `kudoft7/quang-dai`):
+
+```html
 <!DOCTYPE html>
 <html lang="vi">
 <head>
@@ -152,11 +174,11 @@
     .brand-title { font-family: var(--serif); font-size: 1.55rem; font-weight: 700; letter-spacing: 0.14em; }
     .brand-sub { font-size: 0.6rem; letter-spacing: 0.24em; color: var(--gold); font-weight: 600; display: block; margin-top: -4px; }
 
-    nav { display: flex; gap: 1.8rem; align-items: center; }
+    nav { display: flex; gap: 1.5rem; align-items: center; }
     nav a {
       text-decoration: none;
       color: var(--ink);
-      font-size: 0.78rem;
+      font-size: 0.76rem;
       font-weight: 500;
       letter-spacing: 0.12em;
       text-transform: uppercase;
@@ -501,6 +523,396 @@
     .btn-add { background: var(--ink); color: #fff; border: none; padding: 0.55rem 1rem; font-size: 0.72rem; font-weight: 600; letter-spacing: 0.1em; text-transform: uppercase; cursor: pointer; white-space: nowrap; }
     .btn-add:hover { background: var(--crimson); }
 
+    /* ================== PHÒNG THỬ ĐỒ, THỜI GIAN/MÙA & CHĂM SÓC ================== */
+    .wardrobe-band {
+      position: relative;
+      z-index: 1;
+      background: linear-gradient(180deg, #F5EFE3 0%, #FFFDF9 50%, #F2E9DA 100%);
+      border-bottom: 1px solid var(--border);
+    }
+
+    .wardrobe-topbar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.9rem;
+      align-items: center;
+      justify-content: space-between;
+      background: var(--surface);
+      border: 1px solid var(--border-strong);
+      padding: 0.95rem 1.25rem;
+      margin-bottom: 1.6rem;
+      box-shadow: 0 10px 26px rgba(32, 24, 14, 0.05);
+    }
+
+    .wb-group {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.45rem;
+      align-items: center;
+    }
+
+    .wb-label {
+      font-size: 0.72rem;
+      font-weight: 700;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      color: var(--crimson);
+      margin-right: 0.25rem;
+    }
+
+    .wb-btn {
+      background: rgba(255,253,249,0.9);
+      border: 1px solid var(--border-strong);
+      color: var(--ink);
+      padding: 0.42rem 0.78rem;
+      font-size: 0.74rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.18s ease;
+      position: relative;
+      overflow: hidden;
+    }
+    .wb-btn:hover { border-color: var(--gold); transform: translateY(-1px); }
+    .wb-btn:active { transform: scale(0.95); }
+    .wb-btn.active { background: var(--ink); color: var(--gold-light); border-color: var(--ink); }
+    .wb-btn.gold-active { background: linear-gradient(135deg, var(--gold-light), var(--gold)); color: #111; border-color: var(--gold); }
+
+    .wardrobe-layout {
+      display: grid;
+      grid-template-columns: 390px 1fr;
+      gap: 2rem;
+      align-items: start;
+    }
+
+    .stage-panel {
+      background: var(--surface);
+      border: 1px solid var(--border-strong);
+      padding: 12px;
+      box-shadow: 0 22px 48px rgba(32, 24, 14, 0.1);
+      position: relative;
+    }
+
+    .stage-ambient {
+      position: relative;
+      height: 430px;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      border: 2px dashed transparent;
+      transition: background 0.8s ease, border-color 0.25s ease, transform 0.2s ease;
+      background: linear-gradient(180deg, #FDF6E7 0%, #F4E6D0 100%);
+    }
+
+    .stage-ambient.time-morning { background: linear-gradient(180deg, #E8F3FC 0%, #FDEFD8 100%); }
+    .stage-ambient.time-noon    { background: linear-gradient(180deg, #CBE8FA 0%, #FAF7EF 100%); }
+    .stage-ambient.time-evening { background: linear-gradient(180deg, #F6B89E 0%, #F7DFC2 100%); }
+    .stage-ambient.time-night   { background: linear-gradient(180deg, #161524 0%, #2B243A 100%); color: #FAF6EE; }
+
+    .stage-ambient.drop-ready {
+      border-color: var(--gold);
+      box-shadow: inset 0 0 36px rgba(198, 161, 91, 0.38);
+      transform: scale(1.012);
+    }
+
+    .stage-weather-fx {
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      overflow: hidden;
+      z-index: 1;
+    }
+
+    .weather-drop {
+      position: absolute;
+      top: -24px;
+      opacity: 0.85;
+      animation: weatherFall linear infinite;
+    }
+    @keyframes weatherFall {
+      to { transform: translateY(470px) rotate(320deg); }
+    }
+
+    .stage-badge-top {
+      position: absolute;
+      top: 10px;
+      left: 10px;
+      right: 10px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      z-index: 3;
+      pointer-events: none;
+    }
+
+    .stage-pill {
+      background: rgba(15, 13, 11, 0.82);
+      color: var(--gold-light);
+      padding: 0.28rem 0.65rem;
+      font-size: 0.66rem;
+      font-weight: 700;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      border-left: 2px solid var(--gold);
+    }
+
+    .mannequin-svg {
+      width: 245px;
+      height: 365px;
+      z-index: 2;
+      overflow: visible;
+      transition: transform 0.35s cubic-bezier(.34,1.56,.64,1);
+    }
+
+    .mannequin-svg.char-bounce {
+      animation: charBounce 0.45s cubic-bezier(.34,1.56,.64,1);
+    }
+    @keyframes charBounce {
+      0% { transform: scale(1, 1); }
+      35% { transform: scale(1.07, 0.93); }
+      70% { transform: scale(0.97, 1.04); }
+      100% { transform: scale(1, 1); }
+    }
+
+    .stage-care-overlay {
+      position: absolute;
+      inset: 0;
+      background: rgba(14, 12, 10, 0.62);
+      backdrop-filter: blur(4px);
+      display: none;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      color: var(--gold-light);
+      z-index: 8;
+      text-align: center;
+      padding: 1rem;
+    }
+    .stage-care-overlay.show { display: flex; }
+    .care-fx-icon { font-size: 2.6rem; animation: careSpin 0.8s linear infinite; margin-bottom: 0.4rem; }
+    @keyframes careSpin { to { transform: rotate(360deg); } }
+
+    .stage-status-box {
+      padding: 0.95rem 0.75rem 0.5rem;
+      border-top: 1px solid var(--border);
+      margin-top: 10px;
+      font-size: 0.82rem;
+    }
+    .stage-status-box .warmth-line {
+      margin-top: 0.35rem;
+      font-weight: 600;
+      color: var(--crimson);
+    }
+    .stage-status-box .warmth-line.ok { color: #15803D; }
+
+    .stage-actions {
+      display: flex;
+      gap: 0.5rem;
+      margin-top: 0.75rem;
+      flex-wrap: wrap;
+    }
+
+    .wardrobe-workspace {
+      background: var(--surface);
+      border: 1px solid var(--border-strong);
+      padding: 1.35rem;
+      box-shadow: 0 14px 34px rgba(32, 24, 14, 0.06);
+    }
+
+    .wb-tabs {
+      display: flex;
+      gap: 0.6rem;
+      border-bottom: 1px solid var(--border);
+      padding-bottom: 0.85rem;
+      margin-bottom: 1rem;
+      flex-wrap: wrap;
+    }
+
+    .wb-tab {
+      background: transparent;
+      border: 1px solid var(--border);
+      padding: 0.55rem 1.05rem;
+      font-size: 0.75rem;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      cursor: pointer;
+      color: var(--muted);
+    }
+    .wb-tab.active { background: var(--ink); color: var(--gold-light); border-color: var(--ink); }
+
+    .wardrobe-filters {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.6rem;
+      margin-bottom: 1rem;
+      align-items: center;
+    }
+
+    .wardrobe-filters select {
+      border: 1px solid var(--border-strong);
+      background: #fff;
+      padding: 0.45rem 0.75rem;
+      font-size: 0.76rem;
+      color: var(--ink);
+      font-family: var(--sans);
+    }
+
+    .wardrobe-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(168px, 1fr));
+      gap: 0.9rem;
+      max-height: 455px;
+      overflow-y: auto;
+      padding: 4px 2px;
+    }
+
+    .wardrobe-card {
+      background: #FFFEFA;
+      border: 1px solid var(--border);
+      padding: 0.75rem;
+      cursor: grab;
+      position: relative;
+      transition: transform 0.16s ease, box-shadow 0.16s ease, border-color 0.2s ease;
+      touch-action: none;
+      display: flex;
+      flex-direction: column;
+      gap: 0.35rem;
+    }
+    .wardrobe-card:hover {
+      transform: translateY(-3px);
+      border-color: var(--gold);
+      box-shadow: 0 10px 22px rgba(32, 24, 14, 0.09);
+    }
+    .wardrobe-card.equipped {
+      border: 2px solid var(--crimson);
+      background: #FFF7F8;
+    }
+    .wardrobe-card.stored {
+      opacity: 0.68;
+      background: #F4F1EA;
+    }
+
+    .wc-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.4rem;
+    }
+    .wc-preview {
+      display: flex;
+      align-items: center;
+      gap: 0.45rem;
+    }
+    .wc-thumb {
+      width: 30px;
+      height: 38px;
+      object-fit: cover;
+      object-position: center top;
+      border: 1px solid var(--border);
+    }
+    .wc-icon { font-size: 1.55rem; line-height: 1; }
+    .wc-badge {
+      font-size: 0.62rem;
+      font-weight: 700;
+      padding: 0.16rem 0.45rem;
+      border: 1px solid var(--border);
+      background: #F8F4EC;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+    }
+    .wardrobe-card.equipped .wc-badge {
+      background: var(--crimson);
+      color: #fff;
+      border-color: var(--crimson);
+    }
+
+    .wc-name { font-family: var(--serif); font-size: 1.04rem; font-weight: 700; line-height: 1.2; }
+    .wc-meta { font-size: 0.7rem; color: var(--muted); }
+    .wc-bar { height: 4px; background: #EAE4D8; overflow: hidden; margin-top: 2px; }
+    .wc-bar > div { height: 100%; transition: width 0.3s ease; }
+
+    .care-list {
+      display: flex;
+      flex-direction: column;
+      gap: 0.75rem;
+      max-height: 455px;
+      overflow-y: auto;
+      padding-right: 4px;
+    }
+
+    .care-row {
+      border: 1px solid var(--border);
+      background: #FFFEFA;
+      padding: 0.8rem 0.95rem;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.75rem;
+    }
+
+    .care-info { flex: 1; min-width: 210px; }
+    .care-info strong { font-family: var(--serif); font-size: 1.1rem; }
+    .care-stats { font-size: 0.74rem; color: var(--muted); margin-top: 2px; }
+    .care-btns { display: flex; flex-wrap: wrap; gap: 0.4rem; }
+    .care-btns button {
+      border: 1px solid var(--border-strong);
+      background: #fff;
+      color: var(--ink);
+      padding: 0.38rem 0.65rem;
+      font-size: 0.7rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .care-btns button:hover:not(:disabled) { background: var(--ink); color: var(--gold-light); border-color: var(--ink); }
+    .care-btns button:disabled { opacity: 0.4; cursor: not-allowed; }
+
+    .garment-drag-ghost {
+      position: fixed;
+      pointer-events: none;
+      z-index: 9998;
+      background: var(--ink);
+      color: var(--gold-light);
+      border: 1.5px solid var(--gold);
+      padding: 0.55rem 0.95rem;
+      box-shadow: 0 16px 36px rgba(0, 0, 0, 0.32);
+      font-size: 0.82rem;
+      font-weight: 700;
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+      transform: translate(-50%, -50%) scale(1.06);
+    }
+
+    .couture-sparkle {
+      position: fixed;
+      pointer-events: none;
+      z-index: 9997;
+      font-size: 15px;
+      animation: sparkleBurst 0.72s ease-out forwards;
+    }
+    @keyframes sparkleBurst {
+      0% { transform: translate(-50%, -50%) scale(0.4); opacity: 1; }
+      100% { transform: translate(calc(-50% + var(--tx)), calc(-50% + var(--ty))) scale(1.25); opacity: 0; }
+    }
+
+    .click-ripple {
+      position: fixed;
+      width: 14px;
+      height: 14px;
+      border-radius: 50%;
+      border: 1.5px solid var(--gold);
+      pointer-events: none;
+      z-index: 9996;
+      transform: translate(-50%, -50%) scale(1);
+      animation: rippleFade 0.5s ease-out forwards;
+    }
+    @keyframes rippleFade {
+      to { transform: translate(-50%, -50%) scale(4.5); opacity: 0; }
+    }
+
     /* Atelier Velvet Noir */
     .atelier-section {
       position: relative;
@@ -639,11 +1051,11 @@
     }
     .toast.show { transform: translateX(-50%) translateY(0); }
 
-    @media (max-width: 1080px) {
+    @media (max-width: 1120px) {
       nav { display: none; }
     }
     @media (max-width: 980px) {
-      .hero, .atelier-inner, .quick-modal { grid-template-columns: 1fr; }
+      .hero, .atelier-inner, .quick-modal, .wardrobe-layout { grid-template-columns: 1fr; }
       .lookbook-grid { grid-template-columns: repeat(2, 1fr); }
       .lookbook-photo.featured { grid-column: span 2; grid-row: span 1; aspect-ratio: 3/4; }
       .footer-grid { grid-template-columns: 1fr 1fr; }
@@ -659,7 +1071,7 @@
 
   <div class="luxury-guides"></div>
 
-  <!-- Drag & Drop Overlay -->
+  <!-- Drag & Drop Overlay (chỉ kích hoạt khi kéo file ảnh từ máy tính) -->
   <div class="drop-overlay" id="drop-overlay">
     <div class="drop-box">
       <h2 data-i18n="dropTitle">Thả 10 Ảnh Của Bạn Vào Đây</h2>
@@ -689,20 +1101,19 @@
 
       <nav>
         <a href="#collections" data-i18n="navCol">Bộ Sưu Tập</a>
+        <a href="#wardrobe-studio" data-i18n="navDressing">Thử Đồ &amp; Bảo Quản</a>
         <a href="#atelier" data-i18n="navAtelier">Thiết Kế Riêng</a>
         <a href="#lookbook" data-i18n="navLook">Lookbook</a>
         <a href="#contact" data-i18n="navVip">Lịch Hẹn VIP</a>
       </nav>
 
       <div class="nav-controls">
-        <!-- Language Switcher (VI / ZH-TW / EN) -->
         <div class="pill-switch" title="Language / 語言 / Ngôn ngữ">
           <button class="lang-btn active" data-lang="vi" onclick="setLanguage('vi')">VI</button>
           <button class="lang-btn" data-lang="zh-TW" onclick="setLanguage('zh-TW')">繁中</button>
           <button class="lang-btn" data-lang="en" onclick="setLanguage('en')">EN</button>
         </div>
 
-        <!-- Currency Switcher (VND / TWD / USD) -->
         <div class="pill-switch" title="Currency / 幣別 / Tiền tệ">
           <button class="curr-btn active" data-curr="VND" onclick="setCurrency('VND')">₫ VND</button>
           <button class="curr-btn" data-curr="TWD" onclick="setCurrency('TWD')">NT$ TWD</button>
@@ -728,7 +1139,7 @@
         </p>
         <div class="hero-ctas">
           <a href="#collections" class="btn-primary" data-i18n="ctaCol">Xem 10 Thiết Kế</a>
-          <a href="#atelier" class="btn-outline" data-i18n="ctaAtelier">Tự Thiết Kế Mẫu Riêng</a>
+          <a href="#wardrobe-studio" class="btn-outline" data-i18n="ctaDressing">Thử &amp; Phối Đồ Tương Tác</a>
         </div>
       </div>
 
@@ -785,6 +1196,125 @@
       </div>
 
       <div class="product-grid" id="product-grid"></div>
+    </section>
+  </div>
+
+  <!-- Interactive Dressing Room, Time/Season & Garment Care -->
+  <div class="wardrobe-band" id="wardrobe-studio">
+    <section class="inner-section">
+      <div class="section-header">
+        <div>
+          <span class="uppercase" style="font-size:0.75rem; color:var(--crimson); font-weight:700;" data-i18n="wbEyebrow">Interactive Dressing &amp; Care</span>
+          <h2 data-i18n="wbTitle">Phòng Thử Đồ, Thời Gian/Mùa &amp; Bảo Quản</h2>
+        </div>
+        <p data-i18n="wbDesc">Nhấn hoặc kéo thả trang phục lên nhân vật. Theo dõi thay đổi theo giờ, theo mùa và chăm sóc giặt ủi bảo quản từng chất liệu cao cấp.</p>
+      </div>
+
+      <div class="wardrobe-topbar">
+        <div class="wb-group">
+          <span class="wb-label" data-i18n="lblTime">🕒 Thời Gian:</span>
+          <button class="wb-btn time-btn active" data-time="morning" onclick="setStudioTime('morning')" data-i18n="timeMorning">Sáng</button>
+          <button class="wb-btn time-btn" data-time="noon" onclick="setStudioTime('noon')" data-i18n="timeNoon">Trưa</button>
+          <button class="wb-btn time-btn" data-time="evening" onclick="setStudioTime('evening')" data-i18n="timeEvening">Chiều</button>
+          <button class="wb-btn time-btn" data-time="night" onclick="setStudioTime('night')" data-i18n="timeNight">Tối</button>
+          <button class="wb-btn" id="btnAutoTime" onclick="toggleAutoTime()"></button>
+          <button class="wb-btn gold-active" id="btnAutoOutfit" onclick="toggleAutoOutfit()"></button>
+        </div>
+
+        <div class="wb-group">
+          <span class="wb-label" data-i18n="lblSeason">🌤 Mùa:</span>
+          <button class="wb-btn season-btn active" data-season="spring" onclick="setStudioSeason('spring')" data-i18n="seasonSpring">🌸 Xuân</button>
+          <button class="wb-btn season-btn" data-season="summer" onclick="setStudioSeason('summer')" data-i18n="seasonSummer">☀️ Hạ</button>
+          <button class="wb-btn season-btn" data-season="autumn" onclick="setStudioSeason('autumn')" data-i18n="seasonAutumn">🍂 Thu</button>
+          <button class="wb-btn season-btn" data-season="winter" onclick="setStudioSeason('winter')" data-i18n="seasonWinter">❄️ Đông</button>
+          <button class="wb-btn gold-active" id="btnStudioSound" onclick="toggleStudioSound()"></button>
+        </div>
+      </div>
+
+      <div class="wardrobe-layout">
+        <div class="stage-panel">
+          <div class="stage-ambient time-morning" id="stageAmbient">
+            <div class="stage-weather-fx" id="stageWeatherFx"></div>
+            <div class="stage-badge-top">
+              <span class="stage-pill" id="stageTimeBadge">SÁNG</span>
+              <span class="stage-pill" id="stageSeasonBadge">🌸 XUÂN</span>
+            </div>
+
+            <div class="stage-care-overlay" id="stageCareOverlay">
+              <div class="care-fx-icon" id="stageCareIcon">🫧</div>
+              <div id="stageCareText" style="font-size:0.9rem; font-weight:700;"></div>
+            </div>
+
+            <svg class="mannequin-svg" id="mannequinSvg" viewBox="0 0 220 330">
+              <ellipse cx="110" cy="312" rx="54" ry="10" fill="rgba(18,16,14,0.16)" />
+              <rect x="83" y="190" width="21" height="106" rx="9" fill="#F2CBB0" />
+              <rect x="116" y="190" width="21" height="106" rx="9" fill="#F2CBB0" />
+              <path d="M80,295 h26 a4,4 0 0 1 4,4 v10 h-32 v-10 a4,4 0 0 1 4,-4 z" fill="#181512" />
+              <path d="M114,295 h26 a4,4 0 0 1 4,4 v10 h-32 v-10 a4,4 0 0 1 4,-4 z" fill="#181512" />
+              <rect x="50" y="102" width="19" height="92" rx="9" fill="#F2CBB0" />
+              <rect x="151" y="102" width="19" height="92" rx="9" fill="#F2CBB0" />
+              <rect x="74" y="98" width="72" height="102" rx="16" fill="#F2CBB0" />
+              <rect x="100" y="82" width="20" height="20" fill="#F2CBB0" />
+              <circle cx="110" cy="58" r="32" fill="#F2CBB0" />
+              <path d="M77,58 C76,22 144,22 143,58 C134,40 120,38 110,43 C98,38 86,40 77,58 Z" fill="#1A1715" />
+              <path d="M84,48 Q110,25 136,48" stroke="#2D2723" stroke-width="4" fill="none" />
+              <circle cx="98" cy="58" r="3" fill="#12100E" />
+              <circle cx="122" cy="58" r="3" fill="#12100E" />
+              <path id="mannequinMouth" d="M100,70 Q110,77 120,70" stroke="#12100E" stroke-width="2.4" fill="none" stroke-linecap="round" />
+
+              <g id="char-layer-bottom"></g>
+              <g id="char-layer-top"></g>
+              <g id="char-layer-outer"></g>
+              <g id="char-layer-acc"></g>
+              <g id="char-layer-condition"></g>
+            </svg>
+          </div>
+
+          <div class="stage-status-box" id="stageStatusBox"></div>
+
+          <div class="stage-actions">
+            <button class="wb-btn" onclick="randomizeStudioOutfit(event)" data-i18n="btnRandomFit">🎲 Phối Ngẫu Nhiên</button>
+            <button class="wb-btn gold-active" onclick="addEquippedOutfitToCart()" data-i18n="btnAddSetCart">🛍 Thêm Set Vào Túi</button>
+          </div>
+        </div>
+
+        <div class="wardrobe-workspace">
+          <div class="wb-tabs">
+            <button class="wb-tab active" data-wbtab="dress" onclick="switchWardrobeTab('dress')" data-i18n="tabDress">👕 Phối Đồ (Nhấn / Kéo Thả)</button>
+            <button class="wb-tab" data-wbtab="care" onclick="switchWardrobeTab('care')" data-i18n="tabCare">🧺 Giặt, Ủi &amp; Bảo Quản</button>
+          </div>
+
+          <div id="wbPanelDress">
+            <div class="wardrobe-filters">
+              <select id="wbFilterSeason" onchange="renderWardrobeGrid()">
+                <option value="all" data-i18n="optAllSeason">Tất cả mùa</option>
+                <option value="spring" data-i18n="seasonSpring">🌸 Xuân</option>
+                <option value="summer" data-i18n="seasonSummer">☀️ Hạ</option>
+                <option value="autumn" data-i18n="seasonAutumn">🍂 Thu</option>
+                <option value="winter" data-i18n="seasonWinter">❄️ Đông</option>
+              </select>
+              <select id="wbFilterSlot" onchange="renderWardrobeGrid()">
+                <option value="all" data-i18n="optAllSlot">Tất cả lớp đồ</option>
+                <option value="top" data-i18n="slotTop">Áo</option>
+                <option value="bottom" data-i18n="slotBottom">Quần / Váy</option>
+                <option value="outer" data-i18n="slotOuter">Áo khoác</option>
+                <option value="acc" data-i18n="slotAcc">Phụ kiện</option>
+              </select>
+              <span style="font-size:0.74rem; color:var(--muted);" data-i18n="dragHint">💡 Nhấn hoặc kéo món đồ thả vào nhân vật bên trái</span>
+            </div>
+            <div class="wardrobe-grid" id="wardrobe-items-grid"></div>
+          </div>
+
+          <div id="wbPanelCare" style="display:none;">
+            <div class="wardrobe-filters">
+              <button class="wb-btn" onclick="careWashAllDirty()" data-i18n="btnWashAll">🫧 Giặt Tất Cả Đồ Bẩn</button>
+              <button class="wb-btn" onclick="careIronAllWrinkled()" data-i18n="btnIronAll">♨️ Ủi Phẳng Tất Cả</button>
+              <button class="wb-btn" onclick="careStoreOffSeason()" data-i18n="btnStoreOff">📦 Cất Tủ Đồ Trái Mùa</button>
+            </div>
+            <div class="care-list" id="care-items-list"></div>
+          </div>
+        </div>
+      </div>
     </section>
   </div>
 
@@ -947,8 +1477,6 @@
   <div class="toast" id="toast"></div>
 
   <script>
-    // Exchange Rates anchored to 1 VND base:
-    // 1 USD ≈ 25,870 VND | 1 TWD ≈ 788 VND
     const CURRENCIES = {
       VND: { rate: 1, symbol: "₫", label: "VND" },
       TWD: { rate: 1 / 788, symbol: "NT$", label: "TWD" },
@@ -967,6 +1495,7 @@
         btnReset: "Xóa Ảnh",
         brandSub: "ATELIER THIẾT KẾ & ĐỘC BẢN 1-OF-1",
         navCol: "Bộ Sưu Tập",
+        navDressing: "Thử Đồ & Bảo Quản",
         navAtelier: "Thiết Kế Riêng",
         navLook: "Lookbook",
         navVip: "Lịch Hẹn VIP",
@@ -975,14 +1504,14 @@
         heroH1: "Nghệ Thuật <em>Độc Bản</em> — Phá Vỡ Mọi Khuôn Mẫu",
         heroDesc: "Bộ sưu tập thời trang độc quyền kết hợp giữa Tweed ngọc trai, áo lông đỏ bìa Vogue, hoa hồng 3D thủ công, áo da ngọc lam và vest hai hàng khuy cổ điển — mỗi thiết kế chỉ tồn tại giới hạn hoặc 1-of-1.",
         ctaCol: "Xem 10 Thiết Kế",
-        ctaAtelier: "Tự Thiết Kế Mẫu Riêng",
+        ctaDressing: "Thử & Phối Đồ Tương Tác",
         heroTag1: "Ảnh 01 / Pearl Tweed",
         heroCard1Title: "Tweed Hồng Ngọc Trai",
         heroCard1Sub: "Kính Tròng Vàng & Ghim Hoa Cúc",
         heroTag2: "Ảnh 02 / Vogue Edition",
         heroCard2Title: "Lông Đỏ Avant-Garde",
         heroCard2Sub: "Phiên Bản Độc Bản 1-of-1",
-        marquee: "✦ BỘ SƯU TẬP 10 THIẾT KẾ ĐỘC QUYỀN ✦ QUY ĐỔI LINH HOẠT VND / TWD / USD ✦ HỖ TRỢ TIẾNG VIỆT • 繁體中文 • ENGLISH ✦ CHẾ TÁC BESPOKE 1-OF-1 ✦ ",
+        marquee: "✦ BỘ SƯU TẬP 10 THIẾT KẾ ĐỘC QUYỀN ✦ PHÒNG THỬ ĐỒ & CHĂM SÓC TRANG PHỤC ✦ QUY ĐỔI VND / TWD / USD ✦ TIẾNG VIỆT • 繁體中文 • ENGLISH ✦ ",
         colEyebrow: "Exclusive Drops",
         colTitle: "10 Thiết Kế Độc Quyền",
         colDesc: "Mỗi ô được ghép chuẩn theo 10 ảnh của bạn. Bạn có thể quy đổi giá trực tiếp sang Tiền Việt (VND), Đài tệ (TWD) hoặc Đô la Mỹ (USD).",
@@ -999,6 +1528,68 @@
         btnChangeImg: "📷 Thay",
         photoLabel: "Ảnh",
         selectPhoto: "+ Chọn Ảnh",
+        wbEyebrow: "Interactive Dressing & Care",
+        wbTitle: "Phòng Thử Đồ, Thời Gian/Mùa & Bảo Quản",
+        wbDesc: "Nhấn hoặc kéo thả trang phục lên nhân vật. Theo dõi thay đổi theo giờ, theo mùa và chăm sóc giặt ủi bảo quản từng chất liệu cao cấp.",
+        lblTime: "🕒 Thời Gian:",
+        timeMorning: "Sáng",
+        timeNoon: "Trưa",
+        timeEvening: "Chiều",
+        timeNight: "Tối",
+        autoTimeOn: "⏯ Tự chạy giờ: BẬT",
+        autoTimeOff: "⏯ Tự chạy giờ: TẮT",
+        autoFitOn: "👗 Tự đổi theo giờ: BẬT",
+        autoFitOff: "👗 Tự đổi theo giờ: TẮT",
+        lblSeason: "🌤 Mùa:",
+        seasonSpring: "🌸 Xuân",
+        seasonSummer: "☀️ Hạ",
+        seasonAutumn: "🍂 Thu",
+        seasonWinter: "❄️ Đông",
+        soundOn: "🔊 Âm thanh: BẬT",
+        soundOff: "🔇 Âm thanh: TẮT",
+        btnRandomFit: "🎲 Phối Ngẫu Nhiên",
+        btnAddSetCart: "🛍 Thêm Set Vào Túi",
+        tabDress: "👕 Phối Đồ (Nhấn / Kéo Thả)",
+        tabCare: "🧺 Giặt, Ủi & Bảo Quản",
+        optAllSeason: "Tất cả mùa",
+        optAllSlot: "Tất cả lớp đồ",
+        slotTop: "Áo",
+        slotBottom: "Quần / Váy",
+        slotOuter: "Áo khoác",
+        slotAcc: "Phụ kiện",
+        dragHint: "💡 Nhấn hoặc kéo món đồ thả vào nhân vật bên trái",
+        btnWashAll: "🫧 Giặt Tất Cả Đồ Bẩn",
+        btnIronAll: "♨️ Ủi Phẳng Tất Cả",
+        btnStoreOff: "📦 Cất Tủ Đồ Trái Mùa",
+        wbEquipped: "Đang mặc",
+        wbStored: "Trong tủ",
+        wbClean: "Sạch",
+        wbWrinkle: "Nhăn",
+        wbWet: "Đang ướt 💧",
+        wbDry: "Khô ráo",
+        wbOutside: "Ngoài giá treo",
+        wbPreserved: "Đã bọc bảo quản 📦",
+        careWash: "🫧 Giặt",
+        careDryClean: "✨ Giặt khô",
+        careDry: "☀️ Phơi",
+        careIron: "♨️ Ủi hơi",
+        careStore: "📦 Bảo quản",
+        careTakeOut: "📤 Lấy ra",
+        msgWet: "💧 Quần áo đang ướt! Sang mục Chăm sóc để phơi khô nhé.",
+        msgDirty: "🤢 Đồ đang mặc bị bẩn! Hãy giặt hoặc giặt khô để giữ độ sang trọng.",
+        msgCold: "🥶 Thời tiết đang lạnh! Hãy khoác thêm áo ấm hoặc khăn choàng.",
+        msgHot: "🥵 Trời khá nóng! Hãy cởi bớt áo khoác hoặc chọn đồ mỏng nhẹ.",
+        msgPerfect: "✅ Phối đồ hoàn hảo theo thời tiết & khung giờ!",
+        warmthLbl: "Độ ấm",
+        careProcessingWash: "Đang giặt dịu nhẹ {name}...",
+        careProcessingDryClean: "Đang giặt khô Atelier {name}...",
+        careProcessingDry: "Đang phơi sấy {name}...",
+        careProcessingIron: "Đang ủi hơi nước {name}...",
+        careProcessingAllWash: "Đang làm sạch toàn bộ trang phục bẩn...",
+        careProcessingAllIron: "Đang ủi phẳng toàn bộ trang phục...",
+        toastSetAdded: "Đã thêm {n} thiết kế trong set đang mặc vào túi!",
+        toastNoSetCart: "Các món đang mặc hiện là đồ phối cơ bản hoặc đã có trong túi!",
+        toastStoredOff: "Đã bọc bảo quản toàn bộ đồ trái mùa!",
         studioPreviewLbl: "Mẫu Đang Cấu Hình",
         badge1of1: "ĐỘC BẢN 1/1",
         studioEyebrow: "Bespoke Design Studio",
@@ -1056,6 +1647,7 @@
         btnReset: "清除照片",
         brandSub: "高級訂製工坊 • 唯一孤品 1-OF-1",
         navCol: "獨家系列",
+        navDressing: "互動試衣 & 養護",
         navAtelier: "私人訂製",
         navLook: "時尚造型誌",
         navVip: "VIP 預約",
@@ -1064,14 +1656,14 @@
         heroH1: "<em>獨一無二</em>的藝術 — 打破所有框架",
         heroDesc: "結合珍珠斜紋軟呢、Vogue 封面紅毛呢大衣、手工 3D 立體玫瑰、電光藍綠色皮衣與經典雙排扣西裝 — 每件作品皆為限量或 1-of-1 孤品。",
         ctaCol: "探索 10 款設計",
-        ctaAtelier: "打造專屬訂製款",
+        ctaDressing: "互動試衣與造型養護",
         heroTag1: "造型 01 / 珍珠軟呢",
         heroCard1Title: "粉紅珍珠斜紋軟呢",
         heroCard1Sub: "琥珀黃墨鏡 & 缺瓣雛菊別針",
         heroTag2: "造型 02 / VOGUE 封面",
         heroCard2Title: "熾紅前衛毛呢大衣",
         heroCard2Sub: "全球唯一孤品 1-of-1",
-        marquee: "✦ 10 款限量高訂設計 ✦ 支援 新台幣 TWD / 美元 USD / 越南盾 VND 即時換算 ✦ 三語專屬服務 (繁體中文 • TIẾNG VIỆT • ENGLISH) ✦ BESPOKE 1-OF-1 ✦ ",
+        marquee: "✦ 10 款限量高訂設計 ✦ 互動試衣間與四季養護系統 ✦ 支援 新台幣 TWD / 美元 USD / 越南盾 VND ✦ 繁體中文 • TIẾNG VIỆT • ENGLISH ✦ ",
         colEyebrow: "Exclusive Drops",
         colTitle: "10 款獨家限量設計",
         colDesc: "每個版位均與您的 10 張造型照片一一對應。可於右上方隨時切換新台幣 (TWD)、美元 (USD) 與越南盾 (VND)。",
@@ -1088,6 +1680,68 @@
         btnChangeImg: "📷 更換",
         photoLabel: "造型",
         selectPhoto: "+ 選擇照片",
+        wbEyebrow: "Interactive Dressing & Care",
+        wbTitle: "互動試衣間、時序四季 & 精品養護",
+        wbDesc: "點擊或拖曳服飾至人台搭配造型，隨時間與季節自動變換光影與氣候匹配度，並提供乾洗、整燙與防潮收納養護。",
+        lblTime: "🕒 時段：",
+        timeMorning: "早晨",
+        timeNoon: "正午",
+        timeEvening: "黃昏",
+        timeNight: "夜晚",
+        autoTimeOn: "⏯ 自動時序：開啟",
+        autoTimeOff: "⏯ 自動時序：關閉",
+        autoFitOn: "👗 依時段換裝：開啟",
+        autoFitOff: "👗 依時段換裝：關閉",
+        lblSeason: "🌤 季節：",
+        seasonSpring: "🌸 春季",
+        seasonSummer: "☀️ 夏季",
+        seasonAutumn: "🍂 秋季",
+        seasonWinter: "❄️ 冬季",
+        soundOn: "🔊 音效：開啟",
+        soundOff: "🔇 音效：關閉",
+        btnRandomFit: "🎲 隨機搭配",
+        btnAddSetCart: "🛍 整套加入購物袋",
+        tabDress: "👕 造型穿搭 (點擊 / 拖曳)",
+        tabCare: "🧺 洗滌、整燙 & 收納養護",
+        optAllSeason: "所有季節",
+        optAllSlot: "所有類別",
+        slotTop: "上衣",
+        slotBottom: "下身 / 褲裙",
+        slotOuter: "外套大衣",
+        slotAcc: "精品配件",
+        dragHint: "💡 點擊或直接將服飾拖曳至左側人台",
+        btnWashAll: "🫧 清洗所有髒衣物",
+        btnIronAll: "♨️ 全部蒸氣熨燙",
+        btnStoreOff: "📦 收納非當季服飾",
+        wbEquipped: "穿著中",
+        wbStored: "已收納",
+        wbClean: "潔淨",
+        wbWrinkle: "皺褶",
+        wbWet: "潮濕中 💧",
+        wbDry: "乾爽",
+        wbOutside: "衣架展示中",
+        wbPreserved: "防潮防塵保存 📦",
+        careWash: "🫧 柔洗",
+        careDryClean: "✨ 乾洗",
+        careDry: "☀️ 烘乾",
+        careIron: "♨️ 熨燙",
+        careStore: "📦 收納保存",
+        careTakeOut: "📤 取出",
+        msgWet: "💧 衣物尚未乾燥！請至養護分頁進行烘乾。",
+        msgDirty: "🤢 穿著中的服飾已髒污！請前往養護中心進行清潔。",
+        msgCold: "🥶 天氣偏冷！建議加穿大衣或圍巾。",
+        msgHot: "🥵 氣候較熱！建議減少外搭或換穿輕薄單品。",
+        msgPerfect: "✅ 與目前時段與季節完美契合！",
+        warmthLbl: "保暖度",
+        careProcessingWash: "正在柔洗 {name}...",
+        careProcessingDryClean: "正在進行工坊乾洗 {name}...",
+        careProcessingDry: "正在通風烘乾 {name}...",
+        careProcessingIron: "正在蒸氣整燙 {name}...",
+        careProcessingAllWash: "正在全面清潔髒污服飾...",
+        careProcessingAllIron: "正在蒸氣熨平所有服飾...",
+        toastSetAdded: "已將身上 {n} 件設計加入購物袋！",
+        toastNoSetCart: "目前身上未有可購買的新單品！",
+        toastStoredOff: "已將所有非當季服飾妥善防潮收納！",
         studioPreviewLbl: "目前訂製預覽",
         badge1of1: "孤品 1/1",
         studioEyebrow: "Bespoke Design Studio",
@@ -1145,6 +1799,7 @@
         btnReset: "Clear Photos",
         brandSub: "BESPOKE ATELIER & 1-OF-1 COUTURE",
         navCol: "Collections",
+        navDressing: "Dressing & Care",
         navAtelier: "Bespoke Studio",
         navLook: "Lookbook",
         navVip: "VIP Salon",
@@ -1153,14 +1808,14 @@
         heroH1: "The Art of <em>Singularity</em> — Beyond Boundaries",
         heroDesc: "An exclusive fashion house uniting pearl-trimmed tweed, Vogue crimson faux fur, hand-rolled 3D roses, electric teal leather, and double-breasted tailoring — strictly limited or 1-of-1.",
         ctaCol: "Explore 10 Pieces",
-        ctaAtelier: "Design Your 1-of-1",
+        ctaDressing: "Interactive Dressing Room",
         heroTag1: "Look 01 / Pearl Tweed",
         heroCard1Title: "Blush Pearl Tweed",
         heroCard1Sub: "Amber Lenses & Daisy Brooch",
         heroTag2: "Look 02 / Vogue Edition",
         heroCard2Title: "Crimson Avant-Garde",
         heroCard2Sub: "Unique 1-of-1 Edition",
-        marquee: "✦ 10 EXCLUSIVE COUTURE EDITIONS ✦ LIVE VND / TWD / USD CONVERSION ✦ TRILINGUAL EXPERIENCE (EN • 繁中 • VI) ✦ BESPOKE 1-OF-1 ATELIER ✦ ",
+        marquee: "✦ 10 EXCLUSIVE COUTURE EDITIONS ✦ INTERACTIVE DRESSING & GARMENT CARE ✦ LIVE VND / TWD / USD ✦ EN • 繁中 • VI ✦ ",
         colEyebrow: "Exclusive Drops",
         colTitle: "10 Exclusive Designs",
         colDesc: "Each card maps 1-to-1 to your 10 photos. Switch seamlessly between VND, New Taiwan Dollars (TWD), and US Dollars (USD).",
@@ -1177,6 +1832,68 @@
         btnChangeImg: "📷 Replace",
         photoLabel: "Look",
         selectPhoto: "+ Pick Photo",
+        wbEyebrow: "Interactive Dressing & Care",
+        wbTitle: "Dressing Room, Time/Seasons & Care",
+        wbDesc: "Click or drag & drop garments onto the mannequin. Experience dynamic time-of-day shifts, seasonal comfort matching, and couture care & storage.",
+        lblTime: "🕒 Time:",
+        timeMorning: "Morning",
+        timeNoon: "Noon",
+        timeEvening: "Evening",
+        timeNight: "Night",
+        autoTimeOn: "⏯ Auto Cycle: ON",
+        autoTimeOff: "⏯ Auto Cycle: OFF",
+        autoFitOn: "👗 Time Outfit: ON",
+        autoFitOff: "👗 Time Outfit: OFF",
+        lblSeason: "🌤 Season:",
+        seasonSpring: "🌸 Spring",
+        seasonSummer: "☀️ Summer",
+        seasonAutumn: "🍂 Autumn",
+        seasonWinter: "❄️ Winter",
+        soundOn: "🔊 Sound: ON",
+        soundOff: "🔇 Sound: OFF",
+        btnRandomFit: "🎲 Randomize",
+        btnAddSetCart: "🛍 Add Set to Bag",
+        tabDress: "👕 Mix & Match (Click / Drag)",
+        tabCare: "🧺 Wash, Steam & Preserve",
+        optAllSeason: "All Seasons",
+        optAllSlot: "All Layers",
+        slotTop: "Tops",
+        slotBottom: "Bottoms",
+        slotOuter: "Outerwear",
+        slotAcc: "Accessories",
+        dragHint: "💡 Click or drag any piece onto the mannequin on the left",
+        btnWashAll: "🫧 Clean All Dirty",
+        btnIronAll: "♨️ Steam Iron All",
+        btnStoreOff: "📦 Store Off-Season",
+        wbEquipped: "Worn",
+        wbStored: "Stored",
+        wbClean: "Clean",
+        wbWrinkle: "Crease",
+        wbWet: "Damp 💧",
+        wbDry: "Dry",
+        wbOutside: "On Rack",
+        wbPreserved: "Garment Bagged 📦",
+        careWash: "🫧 Wash",
+        careDryClean: "✨ Dry Clean",
+        careDry: "☀️ Air Dry",
+        careIron: "♨️ Steam",
+        careStore: "📦 Preserve",
+        careTakeOut: "📤 Retrieve",
+        msgWet: "💧 Garments are still damp! Please air dry them in the Care tab.",
+        msgDirty: "🤢 Garments need cleaning! Head to the Care tab to refresh them.",
+        msgCold: "🥶 Chilly weather! Layer a coat or scarf for warmth.",
+        msgHot: "🥵 Too warm! Remove a coat or choose lighter fabrics.",
+        msgPerfect: "✅ Perfectly styled for the current time and season!",
+        warmthLbl: "Warmth",
+        careProcessingWash: "Gently washing {name}...",
+        careProcessingDryClean: "Atelier dry-cleaning {name}...",
+        careProcessingDry: "Air-drying {name}...",
+        careProcessingIron: "Steam-pressing {name}...",
+        careProcessingAllWash: "Refreshing all soiled garments...",
+        careProcessingAllIron: "Steam-pressing entire wardrobe...",
+        toastSetAdded: "Added {n} piece(s) from your current outfit to the bag!",
+        toastNoSetCart: "Current items are already in your bag or styling basics!",
+        toastStoredOff: "All off-season garments safely preserved in cedar garment bags!",
         studioPreviewLbl: "Active Configuration",
         badge1of1: "1-OF-1 EDITION",
         studioEyebrow: "Bespoke Design Studio",
@@ -1314,6 +2031,65 @@
       { extraVND: 1500000, vi: "Phối Khăn Lụa Bandana", "zh-TW": "奢華印花真絲頭巾", en: "Printed Silk Bandana" }
     ];
 
+    const DEFAULT_WARDROBE_ITEMS = [
+      { id: "w_tweed", prodId: 1, slot: "top", icon: "🧥", seasons: ["spring", "autumn"], times: ["morning", "evening"], warmth: 3, careType: "dryclean", color: "#F2BCC8", accent: "#FFFDF9", style: "tweed", clean: 96, wrinkle: 8, wet: false, stored: false,
+        vi: "Tweed Hồng Ngọc Trai", "zh-TW": "粉紅珍珠軟呢", en: "Blush Pearl Tweed" },
+      { id: "w_blazer", prodId: 3, slot: "top", icon: "🖤", seasons: ["spring", "autumn", "winter"], times: ["morning", "noon", "evening"], warmth: 3, careType: "dryclean", color: "#1B1918", accent: "#EAE4DA", style: "floralBlazer", clean: 92, wrinkle: 12, wet: false, stored: false,
+        vi: "Blazer Hoa Nhí Satin", "zh-TW": "碎花絲緞領西裝", en: "Floral Satin Blazer" },
+      { id: "w_cardigan", prodId: 6, slot: "top", icon: "🩷", seasons: ["spring", "summer", "autumn"], times: ["morning", "noon"], warmth: 2, careType: "gentle", color: "#F5B8C6", accent: "#D97706", style: "cardigan", clean: 94, wrinkle: 10, wet: false, stored: false,
+        vi: "Cardigan Hồng Pastel", "zh-TW": "柔粉喀什米爾開襟衫", en: "Pastel Cashmere Knit" },
+      { id: "w_canary", prodId: 8, slot: "top", icon: "🌼", seasons: ["spring", "autumn", "winter"], times: ["morning", "noon"], warmth: 3, careType: "gentle", color: "#EAB308", accent: "#FFFFFF", style: "canaryLace", clean: 98, wrinkle: 6, wet: false, stored: false,
+        vi: "Áo Len Vàng Cổ Ren", "zh-TW": "金絲雀黃蕾絲毛衣", en: "Canary Lace-Collar Knit" },
+      { id: "w_plaid", prodId: 10, slot: "top", icon: "🧣", seasons: ["autumn", "winter"], times: ["morning", "evening", "night"], warmth: 3, careType: "gentle", color: "#B91C1C", accent: "#F5F0E6", style: "plaid", clean: 90, wrinkle: 14, wet: false, stored: false,
+        vi: "Áo Len Đỏ Caro", "zh-TW": "復古紅格紋針織", en: "Crimson Plaid Knit" },
+      { id: "w_silkshirt", prodId: null, slot: "top", icon: "👕", seasons: ["spring", "summer", "autumn", "winter"], times: ["morning", "noon", "night"], warmth: 1, careType: "gentle", color: "#FFFDF8", accent: "#C6A15B", style: "silkShirt", clean: 100, wrinkle: 10, wet: false, stored: false,
+        vi: "Sơ Mi Lụa Trắng Atelier", "zh-TW": "工坊白真絲襯衫", en: "Atelier Ivory Silk Shirt" },
+
+      { id: "w_denim", prodId: 4, slot: "bottom", icon: "👖", seasons: ["spring", "summer", "autumn", "winter"], times: ["morning", "noon", "evening"], warmth: 2, careType: "gentle", color: "#1E3A8A", accent: "#C6A15B", style: "straight", clean: 90, wrinkle: 12, wet: false, stored: false,
+        vi: "Quần Denim Chàm", "zh-TW": "深靛藍丹寧褲", en: "Indigo Raw Denim" },
+      { id: "w_flares", prodId: 3, slot: "bottom", icon: "🖤", seasons: ["spring", "autumn", "winter"], times: ["evening", "night"], warmth: 2, careType: "dryclean", color: "#151413", accent: "#525252", style: "flares", clean: 94, wrinkle: 8, wet: false, stored: false,
+        vi: "Quần Âu Ống Loe Đen", "zh-TW": "復古黑微喇叭褲", en: "Black Flared Trousers" },
+      { id: "w_navypants", prodId: 9, slot: "bottom", icon: "🎩", seasons: ["spring", "autumn", "winter"], times: ["morning", "noon", "evening"], warmth: 3, careType: "dryclean", color: "#172554", accent: "#C6A15B", style: "straight", clean: 95, wrinkle: 6, wet: false, stored: false,
+        vi: "Quần Suit Navy Hoàng Gia", "zh-TW": "海軍藍西裝褲", en: "Royal Navy Trousers" },
+      { id: "w_creamshorts", prodId: null, slot: "bottom", icon: "🩳", seasons: ["summer", "spring"], times: ["noon", "morning"], warmth: 1, careType: "gentle", color: "#EAE0CE", accent: "#9E1B24", style: "shorts", clean: 96, wrinkle: 10, wet: false, stored: false,
+        vi: "Quần Short Kem Linen", "zh-TW": "亞麻米白短褲", en: "Linen Ivory Shorts" },
+
+      { id: "w_voguefur", prodId: 2, slot: "outer", icon: "❤️", seasons: ["winter", "autumn"], times: ["evening", "night"], warmth: 5, careType: "dryclean", color: "#9E1B24", accent: "#7A1118", style: "fur", clean: 96, wrinkle: 4, wet: false, stored: false,
+        vi: "Áo Lông Đỏ Vogue", "zh-TW": "Vogue 熾紅大衣", en: "Vogue Crimson Coat" },
+      { id: "w_tealleather", prodId: 5, slot: "outer", icon: "🧥", seasons: ["spring", "autumn"], times: ["evening", "noon"], warmth: 3, careType: "dryclean", color: "#0D9488", accent: "#115E59", style: "leather", clean: 92, wrinkle: 5, wet: false, stored: false,
+        vi: "Áo Da Ngọc Lam", "zh-TW": "電光藍綠皮衣", en: "Teal Calfskin Jacket" },
+      { id: "w_rose3d", prodId: 7, slot: "outer", icon: "🌹", seasons: ["spring", "winter", "autumn"], times: ["evening", "night"], warmth: 4, careType: "dryclean", color: "#BE123C", accent: "#FB7185", style: "rose3d", clean: 98, wrinkle: 2, wet: false, stored: false,
+        vi: "Áo Khoác Hoa Hồng 3D", "zh-TW": "3D 立體玫瑰外套", en: "3D Rose Couture" },
+      { id: "w_navysuit", prodId: 9, slot: "outer", icon: "👔", seasons: ["spring", "autumn", "winter"], times: ["morning", "noon"], warmth: 3, careType: "dryclean", color: "#1E3A8A", accent: "#E4C98B", style: "suitCoat", clean: 95, wrinkle: 8, wet: false, stored: false,
+        vi: "Vest Hai Hàng Khuy Navy", "zh-TW": "雙排扣海軍藍西裝", en: "Navy Double-Breasted" },
+
+      { id: "w_amberglass", prodId: 1, slot: "acc", icon: "🕶️", seasons: ["summer", "spring"], times: ["morning", "noon"], warmth: 0, careType: "dryclean", color: "#F59E0B", accent: "#12100E", style: "glasses", clean: 100, wrinkle: 0, wet: false, stored: false,
+        vi: "Kính Tròng Vàng", "zh-TW": "琥珀黃墨鏡", en: "Amber Sunglasses" },
+      { id: "w_boater", prodId: 9, slot: "acc", icon: "👒", seasons: ["summer", "spring"], times: ["morning", "noon"], warmth: 0, careType: "dryclean", color: "#E6D2A2", accent: "#1E293B", style: "boater", clean: 98, wrinkle: 0, wet: false, stored: false,
+        vi: "Mũ Cói Boater", "zh-TW": "草編平頂禮帽", en: "Straw Boater Hat" },
+      { id: "w_bandana", prodId: 10, slot: "acc", icon: "🌺", seasons: ["autumn", "winter", "spring"], times: ["evening", "morning"], warmth: 2, careType: "gentle", color: "#DC2626", accent: "#FDE047", style: "bandana", clean: 94, wrinkle: 10, wet: false, stored: false,
+        vi: "Khăn Lụa Bandana", "zh-TW": "花卉印花絲巾", en: "Floral Silk Bandana" },
+      { id: "w_daisy", prodId: 6, slot: "acc", icon: "🌼", seasons: ["spring", "summer", "autumn", "winter"], times: ["morning", "noon", "evening"], warmth: 0, careType: "dryclean", color: "#FFFDF9", accent: "#FACC15", style: "daisy", clean: 100, wrinkle: 0, wet: false, stored: false,
+        vi: "Ghim Hoa Cúc Khuyết Cánh", "zh-TW": "缺瓣雛菊胸針", en: "Marguerite Daisy Pin" }
+    ];
+
+    const SEASON_DATA = {
+      spring: { ideal: [2, 5], particle: "🌸", count: 10 },
+      summer: { ideal: [1, 3], particle: "✨", count: 8 },
+      autumn: { ideal: [4, 7], particle: "🍂", count: 12 },
+      winter: { ideal: [6, 11], particle: "❄️", count: 15 }
+    };
+
+    let wardrobeItems = [];
+    const studioState = {
+      time: "morning",
+      season: "spring",
+      autoTime: false,
+      autoOutfit: true,
+      sound: true,
+      equipped: { top: "w_tweed", bottom: "w_denim", outer: null, acc: "w_daisy" }
+    };
+
     let userPhotos = {};
     let cart = [];
     let discountRate = 0;
@@ -1347,6 +2123,7 @@
       renderAtelierOptions();
       renderAllPhotos();
       renderCart();
+      renderWardrobeStudio();
     }
 
     function setCurrency(curr) {
@@ -1378,7 +2155,663 @@
       sizeSel.innerHTML = t("sizes").map(s => `<option value="${s}">${s}</option>`).join("");
       sizeSel.selectedIndex = prevIdx;
 
+      updateStudioToggleLabels();
       updateStatusBar();
+    }
+
+    const AudioContextClass = window.AudioContext || window.webkitAudioContext;
+    let studioAudioCtx = null;
+    function playStudioTone(freq, dur = 0.11, type = "triangle") {
+      if (!studioState.sound || !AudioContextClass) return;
+      try {
+        if (!studioAudioCtx) studioAudioCtx = new AudioContextClass();
+        const osc = studioAudioCtx.createOscillator();
+        const gain = studioAudioCtx.createGain();
+        osc.type = type;
+        osc.frequency.setValueAtTime(freq, studioAudioCtx.currentTime);
+        gain.gain.setValueAtTime(0.06, studioAudioCtx.currentTime);
+        gain.gain.exponentialRampToValueAtTime(0.001, studioAudioCtx.currentTime + dur);
+        osc.connect(gain); gain.connect(studioAudioCtx.destination);
+        osc.start(); osc.stop(studioAudioCtx.currentTime + dur);
+      } catch (e) {}
+    }
+
+    function spawnCoutureSparkles(x, y) {
+      const icons = ["✦", "★", "❀", "✨"];
+      for (let i = 0; i < 9; i++) {
+        const s = document.createElement("div");
+        s.className = "couture-sparkle";
+        s.textContent = icons[i % icons.length];
+        s.style.color = i % 2 === 0 ? "#C6A15B" : "#9E1B24";
+        s.style.left = x + "px";
+        s.style.top = y + "px";
+        const angle = (Math.PI * 2 * i) / 9;
+        const dist = 34 + Math.random() * 38;
+        s.style.setProperty("--tx", Math.cos(angle) * dist + "px");
+        s.style.setProperty("--ty", Math.sin(angle) * dist + "px");
+        document.body.appendChild(s);
+        setTimeout(() => s.remove(), 750);
+      }
+    }
+
+    document.addEventListener("pointerdown", (e) => {
+      if (e.target.closest("button, .wardrobe-card")) {
+        const rip = document.createElement("div");
+        rip.className = "click-ripple";
+        rip.style.left = e.clientX + "px";
+        rip.style.top = e.clientY + "px";
+        document.body.appendChild(rip);
+        setTimeout(() => rip.remove(), 520);
+      }
+    });
+
+    function bounceMannequin() {
+      const svg = document.getElementById("mannequinSvg");
+      if (!svg) return;
+      svg.classList.remove("char-bounce");
+      void svg.offsetWidth;
+      svg.classList.add("char-bounce");
+    }
+
+    function initWardrobeStudio() {
+      try {
+        const saved = JSON.parse(localStorage.getItem("maison_wardrobe_state_v1") || "null");
+        if (saved && Array.isArray(saved.items) && saved.items.length === DEFAULT_WARDROBE_ITEMS.length) {
+          wardrobeItems = saved.items;
+          if (saved.equipped) studioState.equipped = saved.equipped;
+        } else {
+          wardrobeItems = JSON.parse(JSON.stringify(DEFAULT_WARDROBE_ITEMS));
+        }
+      } catch (e) {
+        wardrobeItems = JSON.parse(JSON.stringify(DEFAULT_WARDROBE_ITEMS));
+      }
+      renderStageWeather();
+      renderWardrobeStudio();
+    }
+
+    function saveWardrobeState() {
+      try {
+        localStorage.setItem("maison_wardrobe_state_v1", JSON.stringify({
+          items: wardrobeItems,
+          equipped: studioState.equipped
+        }));
+      } catch (e) {}
+    }
+
+    function getWardrobeItem(id) {
+      return wardrobeItems.find(x => x.id === id);
+    }
+
+    function updateStudioToggleLabels() {
+      const bAutoTime = document.getElementById("btnAutoTime");
+      const bAutoFit = document.getElementById("btnAutoOutfit");
+      const bSound = document.getElementById("btnStudioSound");
+      if (bAutoTime) {
+        bAutoTime.textContent = studioState.autoTime ? t("autoTimeOn") : t("autoTimeOff");
+        bAutoTime.classList.toggle("gold-active", studioState.autoTime);
+      }
+      if (bAutoFit) {
+        bAutoFit.textContent = studioState.autoOutfit ? t("autoFitOn") : t("autoFitOff");
+        bAutoFit.classList.toggle("gold-active", studioState.autoOutfit);
+      }
+      if (bSound) {
+        bSound.textContent = studioState.sound ? t("soundOn") : t("soundOff");
+        bSound.classList.toggle("gold-active", studioState.sound);
+      }
+    }
+
+    function renderMannequin() {
+      const top = getWardrobeItem(studioState.equipped.top);
+      const bottom = getWardrobeItem(studioState.equipped.bottom);
+      const outer = getWardrobeItem(studioState.equipped.outer);
+      const acc = getWardrobeItem(studioState.equipped.acc);
+
+      const gBot = document.getElementById("char-layer-bottom");
+      if (bottom) {
+        if (bottom.style === "shorts") {
+          gBot.innerHTML = `
+            <rect x="78" y="190" width="30" height="44" rx="5" fill="${bottom.color}" stroke="#574E42" stroke-width="1.5"/>
+            <rect x="112" y="190" width="30" height="44" rx="5" fill="${bottom.color}" stroke="#574E42" stroke-width="1.5"/>
+            <rect x="78" y="186" width="64" height="14" rx="4" fill="${bottom.color}"/>
+          `;
+        } else if (bottom.style === "flares") {
+          gBot.innerHTML = `
+            <polygon points="78,190 107,190 109,296 70,296" fill="${bottom.color}" stroke="#3F3F46" stroke-width="1.4"/>
+            <polygon points="113,190 142,190 150,296 111,296" fill="${bottom.color}" stroke="#3F3F46" stroke-width="1.4"/>
+            <rect x="78" y="186" width="64" height="14" fill="${bottom.color}"/>
+          `;
+        } else {
+          gBot.innerHTML = `
+            <rect x="78" y="190" width="29" height="106" rx="6" fill="${bottom.color}" stroke="#1E293B" stroke-width="1.5"/>
+            <rect x="113" y="190" width="29" height="106" rx="6" fill="${bottom.color}" stroke="#1E293B" stroke-width="1.5"/>
+            <rect x="78" y="186" width="64" height="14" rx="3" fill="${bottom.color}"/>
+            <rect x="104" y="188" width="12" height="7" rx="2" fill="${bottom.accent}"/>
+          `;
+        }
+      } else gBot.innerHTML = "";
+
+      const gTop = document.getElementById("char-layer-top");
+      if (top) {
+        let extraTop = "";
+        if (top.style === "tweed") {
+          extraTop = `
+            <circle cx="84" cy="112" r="2.2" fill="#FFF"/>
+            <circle cx="84" cy="126" r="2.2" fill="#FFF"/>
+            <circle cx="84" cy="140" r="2.2" fill="#FFF"/>
+            <circle cx="136" cy="112" r="2.2" fill="#FFF"/>
+            <circle cx="136" cy="126" r="2.2" fill="#FFF"/>
+            <circle cx="136" cy="140" r="2.2" fill="#FFF"/>
+            <line x1="110" y1="104" x2="110" y2="192" stroke="#FFFDF9" stroke-width="2" stroke-dasharray="3,4"/>
+          `;
+        } else if (top.style === "floralBlazer") {
+          extraTop = `
+            <polygon points="94,98 110,136 126,98" fill="#FFF"/>
+            <polygon points="94,98 110,136 86,120" fill="#333"/>
+            <polygon points="126,98 110,136 134,120" fill="#333"/>
+            <circle cx="86" cy="152" r="2.5" fill="#EAEAEA"/><circle cx="132" cy="135" r="2.5" fill="#EAEAEA"/>
+            <circle cx="94" cy="172" r="2.5" fill="#EAEAEA"/><circle cx="128" cy="170" r="2.5" fill="#EAEAEA"/>
+          `;
+        } else if (top.style === "canaryLace") {
+          extraTop = `
+            <polygon points="90,98 110,120 130,98" fill="#FFFFFF" stroke="#E5E7EB" stroke-width="1.2"/>
+            <rect x="47" y="168" width="24" height="10" rx="3" fill="#FFFFFF"/>
+            <rect x="149" y="168" width="24" height="10" rx="3" fill="#FFFFFF"/>
+            <circle cx="130" cy="130" r="6" fill="#C6A15B" stroke="#fff" stroke-width="1.2"/>
+          `;
+        } else if (top.style === "plaid") {
+          extraTop = `
+            <line x1="90" y1="100" x2="90" y2="192" stroke="#F5F0E6" stroke-width="2" opacity="0.65"/>
+            <line x1="130" y1="100" x2="130" y2="192" stroke="#F5F0E6" stroke-width="2" opacity="0.65"/>
+            <line x1="74" y1="132" x2="146" y2="132" stroke="#F5F0E6" stroke-width="2" opacity="0.65"/>
+            <line x1="74" y1="164" x2="146" y2="164" stroke="#F5F0E6" stroke-width="2" opacity="0.65"/>
+          `;
+        } else if (top.style === "cardigan") {
+          extraTop = `
+            <path d="M72,175 Q110,188 148,175" stroke="#D97706" stroke-width="6" fill="none"/>
+            <line x1="110" y1="102" x2="110" y2="192" stroke="#9F1239" stroke-width="1.5" opacity="0.5"/>
+          `;
+        }
+        gTop.innerHTML = `
+          <rect x="72" y="98" width="76" height="96" rx="14" fill="${top.color}" stroke="rgba(0,0,0,0.22)" stroke-width="1.4"/>
+          <rect x="48" y="100" width="24" height="72" rx="9" fill="${top.color}" stroke="rgba(0,0,0,0.18)" stroke-width="1.2"/>
+          <rect x="148" y="100" width="24" height="72" rx="9" fill="${top.color}" stroke="rgba(0,0,0,0.18)" stroke-width="1.2"/>
+          ${extraTop}
+        `;
+      } else gTop.innerHTML = "";
+
+      const gOut = document.getElementById("char-layer-outer");
+      if (outer) {
+        if (outer.style === "fur") {
+          gOut.innerHTML = `
+            <path d="M62,94 Q110,84 158,94 L166,205 L122,205 L118,112 L102,112 L98,205 L54,205 Z" fill="${outer.color}" stroke="${outer.accent}" stroke-width="2"/>
+            <rect x="40" y="96" width="28" height="86" rx="14" fill="${outer.color}" stroke="${outer.accent}" stroke-width="1.8"/>
+            <rect x="152" y="96" width="28" height="86" rx="14" fill="${outer.color}" stroke="${outer.accent}" stroke-width="1.8"/>
+          `;
+        } else if (outer.style === "rose3d") {
+          let roses = "";
+          const pts = [[76,115],[142,116],[82,148],[136,152],[78,180],[140,182],[56,130],[162,136]];
+          pts.forEach(([rx, ry]) => {
+            roses += `<circle cx="${rx}" cy="${ry}" r="7" fill="#E11D48" stroke="#881337" stroke-width="1.2"/><circle cx="${rx}" cy="${ry}" r="2.6" fill="#FDA4AF"/>`;
+          });
+          gOut.innerHTML = `
+            <rect x="66" y="96" width="32" height="102" rx="10" fill="${outer.color}"/>
+            <rect x="122" y="96" width="32" height="102" rx="10" fill="${outer.color}"/>
+            <rect x="44" y="98" width="24" height="78" rx="9" fill="${outer.color}"/>
+            <rect x="152" y="98" width="24" height="78" rx="9" fill="${outer.color}"/>
+            ${roses}
+          `;
+        } else if (outer.style === "suitCoat") {
+          gOut.innerHTML = `
+            <rect x="68" y="96" width="36" height="104" rx="8" fill="${outer.color}" stroke="#0F172A" stroke-width="1.4"/>
+            <rect x="116" y="96" width="36" height="104" rx="8" fill="${outer.color}" stroke="#0F172A" stroke-width="1.4"/>
+            <rect x="46" y="98" width="24" height="78" rx="8" fill="${outer.color}"/>
+            <rect x="150" y="98" width="24" height="78" rx="8" fill="${outer.color}"/>
+            <circle cx="95" cy="138" r="2.4" fill="${outer.accent}"/><circle cx="125" cy="138" r="2.4" fill="${outer.accent}"/>
+            <circle cx="95" cy="158" r="2.4" fill="${outer.accent}"/><circle cx="125" cy="158" r="2.4" fill="${outer.accent}"/>
+          `;
+        } else {
+          gOut.innerHTML = `
+            <rect x="66" y="96" width="32" height="82" rx="8" fill="${outer.color}" stroke="${outer.accent}" stroke-width="1.6"/>
+            <rect x="122" y="96" width="32" height="82" rx="8" fill="${outer.color}" stroke="${outer.accent}" stroke-width="1.6"/>
+            <rect x="45" y="98" width="23" height="74" rx="8" fill="${outer.color}" stroke="${outer.accent}" stroke-width="1.4"/>
+            <rect x="152" y="98" width="23" height="74" rx="8" fill="${outer.color}" stroke="${outer.accent}" stroke-width="1.4"/>
+            <rect x="72" y="142" width="16" height="14" rx="2" fill="${outer.accent}"/>
+            <rect x="132" y="142" width="16" height="14" rx="2" fill="${outer.accent}"/>
+          `;
+        }
+      } else gOut.innerHTML = "";
+
+      const gAcc = document.getElementById("char-layer-acc");
+      if (acc) {
+        if (acc.style === "glasses") {
+          gAcc.innerHTML = `
+            <rect x="86" y="51" width="20" height="13" rx="4" fill="#F59E0B" fill-opacity="0.72" stroke="#12100E" stroke-width="2"/>
+            <rect x="114" y="51" width="20" height="13" rx="4" fill="#F59E0B" fill-opacity="0.72" stroke="#12100E" stroke-width="2"/>
+            <line x1="106" y1="56" x2="114" y2="56" stroke="#12100E" stroke-width="2.2"/>
+          `;
+        } else if (acc.style === "boater") {
+          gAcc.innerHTML = `
+            <ellipse cx="110" cy="34" rx="52" ry="9" fill="#E6D2A2" stroke="#A16207" stroke-width="1.4"/>
+            <rect x="80" y="16" width="60" height="18" rx="4" fill="#E6D2A2" stroke="#A16207" stroke-width="1.4"/>
+            <rect x="80" y="28" width="60" height="5" fill="#1E293B"/>
+          `;
+        } else if (acc.style === "bandana") {
+          gAcc.innerHTML = `
+            <path d="M74,50 C74,18 146,18 146,50 L150,90 L138,72 L82,72 L70,90 Z" fill="${acc.color}" fill-opacity="0.92" stroke="#7F1D1D" stroke-width="1.4"/>
+            <circle cx="110" cy="34" r="4" fill="#FDE047"/>
+            <circle cx="94" cy="42" r="3" fill="#FFF"/>
+            <circle cx="126" cy="42" r="3" fill="#FFF"/>
+          `;
+        } else if (acc.style === "daisy") {
+          gAcc.innerHTML = `
+            <g transform="translate(86,120)">
+              <circle cx="0" cy="-6" r="3.5" fill="#FFF"/><circle cx="6" cy="0" r="3.5" fill="#FFF"/>
+              <circle cx="0" cy="6" r="3.5" fill="#FFF"/><circle cx="-6" cy="0" r="3.5" fill="#FFF"/>
+              <circle cx="4" cy="-4" r="3.5" fill="#FFF"/><circle cx="-4" cy="4" r="3.5" fill="#FFF"/>
+              <circle cx="0" cy="0" r="3.2" fill="#FACC15"/>
+            </g>
+          `;
+        }
+      } else gAcc.innerHTML = "";
+
+      const worn = [top, bottom, outer, acc].filter(Boolean);
+      const minClean = worn.length ? Math.min(...worn.map(i => i.clean)) : 100;
+      const maxWrinkle = worn.length ? Math.max(...worn.map(i => i.wrinkle)) : 0;
+      const hasWet = worn.some(i => i.wet);
+
+      const gCond = document.getElementById("char-layer-condition");
+      let condSvg = "";
+      if (minClean < 55) {
+        condSvg += `<circle cx="92" cy="142" r="4.5" fill="#78350F" opacity="0.55"/>
+                    <circle cx="126" cy="166" r="5.5" fill="#78350F" opacity="0.45"/>`;
+      }
+      if (maxWrinkle > 50) {
+        condSvg += `<path d="M84,128 L100,134 M118,154 L134,148" stroke="#475569" stroke-width="1.8" opacity="0.55"/>`;
+      }
+      if (hasWet) {
+        condSvg += `<text x="155" y="135" font-size="20">💧</text>`;
+      }
+      gCond.innerHTML = condSvg;
+
+      const warmth = worn.reduce((sum, i) => sum + i.warmth, 0);
+      const [minW, maxW] = SEASON_DATA[studioState.season].ideal;
+      let statusText = t("msgPerfect");
+      let isOk = true;
+      let mouthPath = "M100,70 Q110,77 120,70";
+
+      if (hasWet) {
+        statusText = t("msgWet"); isOk = false; mouthPath = "M100,74 Q110,68 120,74";
+      } else if (minClean < 55) {
+        statusText = t("msgDirty"); isOk = false; mouthPath = "M100,74 Q110,68 120,74";
+      } else if (warmth < minW) {
+        statusText = t("msgCold"); isOk = false; mouthPath = "M100,72 L120,72";
+      } else if (warmth > maxW) {
+        statusText = t("msgHot"); isOk = false; mouthPath = "M100,72 L120,72";
+      }
+
+      document.getElementById("mannequinMouth").setAttribute("d", mouthPath);
+
+      const timeMap = { morning: t("timeMorning"), noon: t("timeNoon"), evening: t("timeEvening"), night: t("timeNight") };
+      const seasonMap = { spring: t("seasonSpring"), summer: t("seasonSummer"), autumn: t("seasonAutumn"), winter: t("seasonWinter") };
+
+      document.getElementById("stageTimeBadge").textContent = timeMap[studioState.time];
+      document.getElementById("stageSeasonBadge").textContent = seasonMap[studioState.season];
+      document.getElementById("stageStatusBox").innerHTML = `
+        <div><strong>${timeMap[studioState.time]}</strong> • <strong>${seasonMap[studioState.season]}</strong> • ${t("warmthLbl")}: <strong>${warmth}</strong></div>
+        <div class="warmth-line ${isOk ? 'ok' : ''}">${statusText}</div>
+      `;
+    }
+
+    function renderStageWeather() {
+      const fx = document.getElementById("stageWeatherFx");
+      if (!fx) return;
+      fx.innerHTML = "";
+      const s = SEASON_DATA[studioState.season];
+      for (let i = 0; i < s.count; i++) {
+        const drop = document.createElement("div");
+        drop.className = "weather-drop";
+        drop.textContent = s.particle;
+        drop.style.left = Math.random() * 96 + "%";
+        drop.style.fontSize = (11 + Math.random() * 11) + "px";
+        drop.style.animationDuration = (4 + Math.random() * 4.5) + "s";
+        drop.style.animationDelay = (-Math.random() * 5) + "s";
+        fx.appendChild(drop);
+      }
+    }
+
+    function equipWardrobeItem(id, fxX, fxY) {
+      const item = getWardrobeItem(id);
+      if (!item) return;
+
+      if (item.stored) item.stored = false;
+
+      if (studioState.equipped[item.slot] === id) {
+        if (item.slot === "outer" || item.slot === "acc") {
+          studioState.equipped[item.slot] = null;
+        }
+      } else {
+        studioState.equipped[item.slot] = id;
+      }
+
+      playStudioTone(540, 0.08, "triangle");
+      setTimeout(() => playStudioTone(740, 0.12, "triangle"), 60);
+      bounceMannequin();
+      if (fxX && fxY) spawnCoutureSparkles(fxX, fxY);
+      saveWardrobeState();
+      renderWardrobeStudio();
+    }
+
+    function autoDressStudio() {
+      if (!studioState.autoOutfit) return;
+      const pick = (slot) => {
+        const pool = wardrobeItems.filter(i =>
+          i.slot === slot && !i.stored && !i.wet &&
+          i.seasons.includes(studioState.season) && i.times.includes(studioState.time)
+        );
+        if (pool.length) return pool[0].id;
+        const fallback = wardrobeItems.filter(i => i.slot === slot && !i.stored && i.seasons.includes(studioState.season));
+        return fallback[0]?.id || null;
+      };
+      studioState.equipped.top = pick("top") || "w_silkshirt";
+      studioState.equipped.bottom = pick("bottom") || "w_denim";
+      studioState.equipped.outer = (studioState.time === "noon" && studioState.season === "summer") ? null : pick("outer");
+      studioState.equipped.acc = pick("acc");
+      bounceMannequin();
+    }
+
+    function setStudioTime(timeKey) {
+      studioState.time = timeKey;
+      const amb = document.getElementById("stageAmbient");
+      amb.className = "stage-ambient time-" + timeKey;
+      document.querySelectorAll(".time-btn").forEach(b => b.classList.toggle("active", b.dataset.time === timeKey));
+
+      Object.values(studioState.equipped).filter(Boolean).forEach(id => {
+        const it = getWardrobeItem(id);
+        if (it) {
+          it.clean = Math.max(15, it.clean - 8);
+          it.wrinkle = Math.min(100, it.wrinkle + 7);
+        }
+      });
+
+      autoDressStudio();
+      playStudioTone(460, 0.1, "sine");
+      saveWardrobeState();
+      renderWardrobeStudio();
+    }
+
+    function setStudioSeason(seasonKey) {
+      studioState.season = seasonKey;
+      document.querySelectorAll(".season-btn").forEach(b => b.classList.toggle("active", b.dataset.season === seasonKey));
+
+      wardrobeItems.forEach(it => {
+        if (!it.seasons.includes(seasonKey) && !it.stored) {
+          it.clean = Math.max(20, it.clean - 12);
+          it.wrinkle = Math.min(100, it.wrinkle + 10);
+        }
+      });
+
+      autoDressStudio();
+      renderStageWeather();
+      playStudioTone(520, 0.12, "triangle");
+      saveWardrobeState();
+      renderWardrobeStudio();
+    }
+
+    let studioAutoTimer = null;
+    function toggleAutoTime() {
+      studioState.autoTime = !studioState.autoTime;
+      updateStudioToggleLabels();
+      if (studioState.autoTime) {
+        const order = ["morning", "noon", "evening", "night"];
+        studioAutoTimer = setInterval(() => {
+          const next = order[(order.indexOf(studioState.time) + 1) % order.length];
+          setStudioTime(next);
+        }, 5500);
+      } else {
+        clearInterval(studioAutoTimer);
+      }
+    }
+
+    function toggleAutoOutfit() {
+      studioState.autoOutfit = !studioState.autoOutfit;
+      updateStudioToggleLabels();
+    }
+
+    function toggleStudioSound() {
+      studioState.sound = !studioState.sound;
+      updateStudioToggleLabels();
+      if (studioState.sound) playStudioTone(660, 0.08);
+    }
+
+    function randomizeStudioOutfit(e) {
+      ["top", "bottom", "outer", "acc"].forEach(slot => {
+        const pool = wardrobeItems.filter(i => i.slot === slot && !i.stored);
+        if (pool.length) studioState.equipped[slot] = pool[Math.floor(Math.random() * pool.length)].id;
+      });
+      bounceMannequin();
+      playStudioTone(640, 0.12);
+      if (e) spawnCoutureSparkles(e.clientX, e.clientY);
+      saveWardrobeState();
+      renderWardrobeStudio();
+    }
+
+    function addEquippedOutfitToCart() {
+      const wornIds = Object.values(studioState.equipped).filter(Boolean);
+      const uniqueProdIds = [...new Set(wornIds.map(wid => getWardrobeItem(wid)?.prodId).filter(Boolean))];
+      let addedCount = 0;
+      uniqueProdIds.forEach(pid => {
+        const prod = products.find(p => p.id === pid);
+        const existing = cart.find(c => c.id === pid);
+        if (prod && !(existing && prod.oneOfOne)) {
+          if (existing) existing.qty += 1;
+          else cart.push({ id: prod.id, isCustom: false, priceVND: prod.priceVND, img: userPhotos[prod.id] || "", qty: 1 });
+          addedCount++;
+        }
+      });
+      if (addedCount > 0) {
+        renderCart();
+        toggleCart(true);
+        showToast(t("toastSetAdded").replace("{n}", addedCount));
+      } else {
+        showToast(t("toastNoSetCart"));
+      }
+    }
+
+    function runStageCareFx(icon, text, callback) {
+      const ov = document.getElementById("stageCareOverlay");
+      document.getElementById("stageCareIcon").textContent = icon;
+      document.getElementById("stageCareText").textContent = text;
+      ov.classList.add("show");
+      playStudioTone(380, 0.15, "sine");
+      setTimeout(() => {
+        ov.classList.remove("show");
+        callback();
+        playStudioTone(760, 0.14, "triangle");
+        saveWardrobeState();
+        renderWardrobeStudio();
+      }, 650);
+    }
+
+    function careActionItem(id, action) {
+      const it = getWardrobeItem(id);
+      if (!it) return;
+      const name = it[currentLang] || it.vi;
+
+      if (action === "wash") {
+        const isDryClean = it.careType === "dryclean";
+        const msgKey = isDryClean ? "careProcessingDryClean" : "careProcessingWash";
+        runStageCareFx(isDryClean ? "✨" : "🫧", t(msgKey).replace("{name}", name), () => {
+          it.clean = 100;
+          it.wet = !isDryClean;
+          if (!isDryClean) it.wrinkle = Math.min(100, it.wrinkle + 16);
+        });
+      } else if (action === "dry") {
+        runStageCareFx("☀️", t("careProcessingDry").replace("{name}", name), () => {
+          it.wet = false;
+        });
+      } else if (action === "iron") {
+        runStageCareFx("♨️", t("careProcessingIron").replace("{name}", name), () => {
+          it.wrinkle = 0;
+          it.wet = false;
+        });
+      } else if (action === "store") {
+        it.stored = !it.stored;
+        if (it.stored && studioState.equipped[it.slot] === id) {
+          studioState.equipped[it.slot] = null;
+        }
+        playStudioTone(500, 0.08);
+        saveWardrobeState();
+        renderWardrobeStudio();
+      }
+    }
+
+    function careWashAllDirty() {
+      runStageCareFx("🫧", t("careProcessingAllWash"), () => {
+        wardrobeItems.forEach(it => {
+          if (it.clean < 95) { it.clean = 100; it.wet = false; }
+        });
+      });
+    }
+
+    function careIronAllWrinkled() {
+      runStageCareFx("♨️", t("careProcessingAllIron"), () => {
+        wardrobeItems.forEach(it => { it.wrinkle = 0; it.wet = false; });
+      });
+    }
+
+    function careStoreOffSeason() {
+      wardrobeItems.forEach(it => {
+        if (!it.seasons.includes(studioState.season)) {
+          it.stored = true;
+          if (studioState.equipped[it.slot] === it.id) studioState.equipped[it.slot] = null;
+        }
+      });
+      playStudioTone(520, 0.1);
+      saveWardrobeState();
+      renderWardrobeStudio();
+      showToast(t("toastStoredOff"));
+    }
+
+    function switchWardrobeTab(tab) {
+      document.querySelectorAll(".wb-tab").forEach(b => b.classList.toggle("active", b.dataset.wbtab === tab));
+      document.getElementById("wbPanelDress").style.display = tab === "dress" ? "block" : "none";
+      document.getElementById("wbPanelCare").style.display = tab === "care" ? "block" : "none";
+    }
+
+    function renderWardrobeGrid() {
+      const fSeason = document.getElementById("wbFilterSeason").value;
+      const fSlot = document.getElementById("wbFilterSlot").value;
+      const grid = document.getElementById("wardrobe-items-grid");
+      grid.innerHTML = "";
+
+      wardrobeItems.filter(it =>
+        (fSeason === "all" || it.seasons.includes(fSeason)) &&
+        (fSlot === "all" || it.slot === fSlot)
+      ).forEach(it => {
+        const isEq = studioState.equipped[it.slot] === it.id;
+        const badgeText = isEq ? t("wbEquipped") : (it.stored ? t("wbStored") : it.seasons.map(s => s[0].toUpperCase()).join("/"));
+        const photoSrc = it.prodId ? userPhotos[it.prodId] : null;
+
+        const card = document.createElement("div");
+        card.className = `wardrobe-card ${isEq ? "equipped" : ""} ${it.stored ? "stored" : ""}`;
+        card.innerHTML = `
+          <div class="wc-top">
+            <div class="wc-preview">
+              ${photoSrc ? `<img class="wc-thumb" src="${photoSrc}" alt="">` : ""}
+              <span class="wc-icon">${it.icon}</span>
+            </div>
+            <span class="wc-badge">${badgeText}</span>
+          </div>
+          <div class="wc-name">${it[currentLang] || it.vi}</div>
+          <div class="wc-meta">${t("wbClean")}: ${it.clean}% • ${t("wbWrinkle")}: ${it.wrinkle}% ${it.wet ? "💧" : ""}</div>
+          <div class="wc-bar"><div style="width:${it.clean}%; background:${it.clean < 55 ? "#9E1B24" : "#15803D"};"></div></div>
+        `;
+        attachGarmentDragAndClick(card, it);
+        grid.appendChild(card);
+      });
+    }
+
+    function renderCareList() {
+      const list = document.getElementById("care-items-list");
+      list.innerHTML = wardrobeItems.map(it => {
+        const isDryClean = it.careType === "dryclean";
+        return `
+          <div class="care-row">
+            <div class="care-info">
+              <strong>${it.icon} ${it[currentLang] || it.vi}</strong>
+              <div class="care-stats">
+                ${t("wbClean")}: <b>${it.clean}%</b> | ${t("wbWrinkle")}: <b>${it.wrinkle}%</b> |
+                ${it.wet ? `<span style="color:#0284C7; font-weight:700;">${t("wbWet")}</span>` : t("wbDry")} |
+                ${it.stored ? `<span style="color:#9E1B24; font-weight:700;">${t("wbPreserved")}</span>` : t("wbOutside")}
+              </div>
+            </div>
+            <div class="care-btns">
+              <button onclick="careActionItem('${it.id}','wash')">${isDryClean ? t("careDryClean") : t("careWash")}</button>
+              <button onclick="careActionItem('${it.id}','dry')" ${!it.wet ? "disabled" : ""}>${t("careDry")}</button>
+              <button onclick="careActionItem('${it.id}','iron')">${t("careIron")}</button>
+              <button onclick="careActionItem('${it.id}','store')">${it.stored ? t("careTakeOut") : t("careStore")}</button>
+            </div>
+          </div>
+        `;
+      }).join("");
+    }
+
+    function attachGarmentDragAndClick(el, item) {
+      el.addEventListener("pointerdown", (e) => {
+        const startX = e.clientX;
+        const startY = e.clientY;
+        let dragging = false;
+        let ghost = null;
+        const stage = document.getElementById("stageAmbient");
+
+        const onMove = (ev) => {
+          const dx = ev.clientX - startX;
+          const dy = ev.clientY - startY;
+          if (!dragging && Math.hypot(dx, dy) > 7) {
+            dragging = true;
+            ghost = document.createElement("div");
+            ghost.className = "garment-drag-ghost";
+            ghost.innerHTML = `<span style="font-size:1.25rem;">${item.icon}</span> ${item[currentLang] || item.vi}`;
+            document.body.appendChild(ghost);
+          }
+          if (dragging && ghost) {
+            ghost.style.left = ev.clientX + "px";
+            ghost.style.top = ev.clientY + "px";
+            ghost.style.transform = `translate(-50%, -50%) scale(1.06) rotate(${Math.max(-12, Math.min(12, dx * 0.08))}deg)`;
+
+            const rect = stage.getBoundingClientRect();
+            const over = ev.clientX >= rect.left && ev.clientX <= rect.right && ev.clientY >= rect.top && ev.clientY <= rect.bottom;
+            stage.classList.toggle("drop-ready", over);
+          }
+        };
+
+        const onUp = (ev) => {
+          window.removeEventListener("pointermove", onMove);
+          window.removeEventListener("pointerup", onUp);
+          stage.classList.remove("drop-ready");
+
+          if (dragging) {
+            if (ghost) ghost.remove();
+            const rect = stage.getBoundingClientRect();
+            const droppedOnStage = ev.clientX >= rect.left && ev.clientX <= rect.right && ev.clientY >= rect.top && ev.clientY <= rect.bottom;
+            if (droppedOnStage) {
+              equipWardrobeItem(item.id, ev.clientX, ev.clientY);
+            }
+          } else {
+            equipWardrobeItem(item.id, ev.clientX, ev.clientY);
+          }
+        };
+
+        window.addEventListener("pointermove", onMove);
+        window.addEventListener("pointerup", onUp);
+      });
+    }
+
+    function renderWardrobeStudio() {
+      if (!wardrobeItems.length) return;
+      renderMannequin();
+      renderWardrobeGrid();
+      renderCareList();
     }
 
     function renderAtelierOptions() {
@@ -1423,6 +2856,7 @@
           translateStaticDOM();
           renderAtelierOptions();
           renderAllPhotos();
+          initWardrobeStudio();
           return;
         }
       } catch (e) {}
@@ -1441,6 +2875,7 @@
       translateStaticDOM();
       renderAtelierOptions();
       renderAllPhotos();
+      initWardrobeStudio();
     }
 
     function probeLocalImage(id, candidates) {
@@ -1452,6 +2887,7 @@
           userPhotos[id] = src;
           updateStatusBar();
           renderAllPhotos();
+          renderWardrobeGrid();
         }
       };
       probe.onerror = () => probeLocalImage(id, candidates.slice(1));
@@ -1489,6 +2925,7 @@
       renderProducts(document.querySelector(".filter-btn.active")?.dataset.filter || "all");
       renderLookbook();
       updateCustomPreview();
+      if (wardrobeItems.length) renderWardrobeGrid();
     }
 
     function renderProducts(filter = "all") {
@@ -1636,6 +3073,9 @@
       clone.querySelector("#product-grid").innerHTML = "";
       clone.querySelector("#lookbook-grid").innerHTML = "";
       clone.querySelector("#cart-items").innerHTML = "";
+      clone.querySelector("#wardrobe-items-grid").innerHTML = "";
+      clone.querySelector("#care-items-list").innerHTML = "";
+      clone.querySelector("#stageWeatherFx").innerHTML = "";
       const blob = new Blob(["<!DOCTYPE html>\n" + clone.outerHTML], { type: "text/html;charset=utf-8" });
       const url = URL.createObjectURL(blob);
       const a = document.createElement("a");
@@ -1646,10 +3086,23 @@
     }
 
     let dragCounter = 0;
-    window.addEventListener("dragenter", e => { e.preventDefault(); dragCounter++; document.getElementById("drop-overlay").classList.add("active"); });
-    window.addEventListener("dragleave", e => { dragCounter--; if (dragCounter <= 0) { dragCounter = 0; document.getElementById("drop-overlay").classList.remove("active"); } });
-    window.addEventListener("dragover", e => e.preventDefault());
+    function isFileDrag(e) {
+      return e.dataTransfer && Array.from(e.dataTransfer.types || []).includes("Files");
+    }
+    window.addEventListener("dragenter", e => {
+      if (!isFileDrag(e)) return;
+      e.preventDefault();
+      dragCounter++;
+      document.getElementById("drop-overlay").classList.add("active");
+    });
+    window.addEventListener("dragleave", e => {
+      if (!isFileDrag(e)) return;
+      dragCounter--;
+      if (dragCounter <= 0) { dragCounter = 0; document.getElementById("drop-overlay").classList.remove("active"); }
+    });
+    window.addEventListener("dragover", e => { if (isFileDrag(e)) e.preventDefault(); });
     window.addEventListener("drop", e => {
+      if (!isFileDrag(e)) return;
       e.preventDefault();
       dragCounter = 0;
       document.getElementById("drop-overlay").classList.remove("active");
