@@ -1,25 +1,3 @@
-
-Mình đã nhận đúng file `index.html` bạn vừa dán và tích hợp đầy đủ cả 5 tính năng bạn yêu cầu trực tiếp vào giao diện **MAISON MARGUERITE** (giữ nguyên toàn bộ 10 thiết kế, 3 ngôn ngữ `VI / 繁中 / EN`, 3 tiền tệ `VND / TWD / USD`, trình nạp/xuất 10 ảnh và Bespoke Studio).
-
-### Tóm tắt các tính năng đã được thêm vào file dưới đây:
-1. **Chế độ thay & phối quần áo (`#wardrobe-studio`):**
-   - Nhân vật phân lớp (`Áo`, `Quần / Váy`, `Áo khoác`, `Phụ kiện`) may đo theo đúng 10 mẫu của Maison Marguerite (Tweed hồng ngọc trai, Lông đỏ Vogue, Blazer hoa nhí, Denim chàm, Áo da ngọc lam, Cardigan hồng, Hoa hồng 3D, Len vàng cổ ren, Suit Navy, Len đỏ caro, Kính tròng vàng, Mũ cói boater, Khăn bandana, Ghim hoa cúc).
-   - Hỗ trợ **nhấn để mặc/tháo** hoặc **kéo thả trực tiếp** lên nhân vật (tương thích cả chuột & cảm ứng, đã tách biệt hoàn toàn để không đụng với khung kéo thả nạp 10 ảnh).
-   - Có nút **Phối ngẫu nhiên** và **Thêm cả set đang mặc vào Túi hàng**.
-2. **Thay đổi trang phục theo thời gian:**
-   - 4 khung giờ (`Sáng`, `Trưa`, `Chiều`, `Tối`) tự đổi ánh sáng nền sân khấu, có công tắc **Tự chạy giờ** và **Tự đổi đồ theo giờ** (mỗi lần chuyển khung giờ, đồ đang mặc sẽ giảm nhẹ độ sạch & tăng độ nhăn).
-3. **Quần áo theo mùa:**
-   - 4 mùa (`Xuân`, `Hạ`, `Thu`, `Đông`) kèm hiệu ứng hạt rơi (hoa rơi, nắng, lá thu, tuyết) và thanh đánh giá độ ấm phù hợp thời tiết (Nóng / Lạnh / Vừa vặn) cùng biểu cảm nhân vật.
-4. **Hiệu ứng khi nhấn, kéo hoặc thay đổi:**
-   - Gợn sóng ánh kim khi nhấn nút/thẻ đồ, thẻ nghiêng theo hướng kéo, sân khấu phát sáng viền vàng khi kéo đồ tới gần, nhân vật nảy (`bounce`), bắn hạt kim tuyến vàng–đỏ và âm thanh Web Audio nhẹ (có nút Bật/Tắt).
-5. **Chăm sóc, giặt & bảo quản quần áo:**
-   - Theo dõi `Độ sạch`, `Độ nhăn`, `Độ ẩm`, `Tình trạng bảo quản` của từng món (lưu tự động vào `localStorage`).
-   - Có hiệu ứng xoay khi **🫧 Giặt / Giặt khô Atelier**, **☀️ Phơi khô**, **♨️ Ủi hơi nước**, **📦 Cất tủ bảo quản** (đồ trái mùa không cất tủ sẽ bị bám bụi/nhăn khi đổi mùa).
-
----
-
-### Mã nguồn `index.html` hoàn chỉnh (bạn copy toàn bộ dán đè vào `index.html` trên GitHub `kudoft7/quang-dai`):
-
 ```html
 <!DOCTYPE html>
 <html lang="vi">
